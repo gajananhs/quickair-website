@@ -48,9 +48,11 @@ function Hero() {
 
       <Container className="pointer-events-none flex flex-1 flex-col *:pointer-events-auto">
         <div data-hero-copy className="flex max-w-2xl flex-col pt-8 lg:flex-1 lg:justify-center lg:pt-0 lg:pb-10">
-          <Reveal start="top bottom">
+          {/* Hero copy uses a CSS-only entrance (.hero-rise) so it is visible on first
+              paint instead of waiting for JS: this paragraph is the page's LCP element. */}
+          <div className="hero-rise">
             <Eyebrow>{heroSlides[0].title}</Eyebrow>
-          </Reveal>
+          </div>
           <SplitText
             as="h1"
             immediate
@@ -59,13 +61,13 @@ function Hero() {
             text={[['Quick.', 'text-metal'], ['Modular.', 'text-metal'], ['Efficient.', 'text-electric-gradient']]}
             className="mt-6 block text-display font-semibold"
           />
-          <Reveal delay={0.7} start="top bottom" className="mt-7 max-w-xl text-lead text-alu-300">
+          <div className="hero-rise mt-7 max-w-xl text-lead text-alu-300" style={{ animationDelay: '0.15s' }}>
             {company.summary}
-          </Reveal>
-          <Reveal delay={0.85} start="top bottom" className="mt-9 flex flex-wrap gap-3">
+          </div>
+          <div className="hero-rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: '0.25s' }}>
             <Button to={ROUTES.contact} size="lg" icon={<ArrowRight />}>Get a quote</Button>
             <Button to={ROUTES.products} size="lg" variant="secondary">View products</Button>
-          </Reveal>
+          </div>
         </div>
 
         <div data-hero-stage className="relative -z-10 -mx-(--gutter) h-[38svh] min-h-64 flex-1 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[38%] lg:mx-0 lg:h-auto">

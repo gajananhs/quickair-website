@@ -338,6 +338,21 @@ html:not(.motion-ok) .motion-3d-caption {
   animation: cue 1.8s var(--ease-in-out-smooth) infinite;
 }
 
+/* Above-the-fold entrance that needs no JS: transform only, so the content is
+   painted (and counts for LCP) on first paint, then settles into place.
+   Set the stagger with an inline animation-delay. */
+html.motion-ok .hero-rise {
+  animation: hero-rise 0.9s var(--ease-out-expo) both;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* Page transition: opacity only, a transform here would break pinned (fixed) sections */
 .page-enter {
   animation: page-in 0.7s var(--ease-out-expo) both;

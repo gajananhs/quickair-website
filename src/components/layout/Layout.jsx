@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { MessageCircle } from 'lucide-react'
 import SmoothScrollProvider from '@/providers/SmoothScrollProvider'
@@ -10,6 +10,11 @@ import VoiceAssistant from '@/components/assistant/VoiceAssistant'
 /** App shell shared by every route: smooth scroll, navbar, page transition, footer, talk-to-assistant button, WhatsApp button. */
 export default function Layout() {
   const { pathname } = useLocation()
+  // Skip the fade on the first (prerendered) page: an opacity-0 <main> keeps the
+  // already-painted content from counting as LCP. Only client navigations fade in.
+  const firstPath = useRef(pathname)
+  const navigated = useRef(false)
+  if (pathname !== firstPath.current) navigated.current = true
 
   return (
     <SmoothScrollProvider>
@@ -21,7 +26,7 @@ export default function Layout() {
       </a>
       <Navbar />
       {/* Keyed by path so each navigation replays the fade-in */}
-      <main id="main" key={pathname} className="page-enter min-h-dvh">
+      <main id="main" key={pathname} className={navigated.current ? 'page-enter min-h-dvh' : 'min-h-dvh'}>
         <Suspense fallback={<div className="min-h-dvh bg-navy-900" />}>
           <Outlet />
         </Suspense>
