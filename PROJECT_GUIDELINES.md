@@ -24,7 +24,7 @@ The original Canares project (including its WordPress theme) is preserved untouc
 | --- | --- | --- |
 | Build | Vite 8 + `@vitejs/plugin-react` | `npm run dev`, `npm run build`, `npm run preview` |
 | UI | React 19 | |
-| Routing | `react-router-dom` 7 | Client-side routes; every page except Home is a lazy chunk |
+| Routing | `react-router-dom` 7 | Client-side routes; every page except Home is a lazy chunk. The build prerenders every page to HTML (`src/entry-server.jsx`, run by `scripts/vite-plugin-seo.js`) and `main.jsx` hydrates it, so render code must not read `window`/`document` (use effects) |
 | Styling | Tailwind CSS 4 (`@tailwindcss/vite`) | Tokens live in CSS `@theme`; there is no `tailwind.config.js` |
 | Animation | GSAP 3 + ScrollTrigger | Import only from `@/lib/motion` |
 | Smooth scroll | Lenis | One instance, owned by `SmoothScrollProvider` |

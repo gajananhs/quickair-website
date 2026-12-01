@@ -16,7 +16,7 @@ import Tilt from '@/components/motion/Tilt'
 import NotFound from './NotFound'
 
 const FALLBACK_IMAGE = '/qa/gallery/flow-marked-manifold.jpg'
-const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '')
 
 function ArticleCard({ to, image, title, excerpt, tag }) {
   return (
