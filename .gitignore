@@ -35,3 +35,6 @@ public/api/private/data/
 .claude/skills/seo/.runtime-state.next
 .claude/skills/seo/.setup.lock
 __pycache__/
+
+# GEO skills runtime (created by "geo-py setup", never commit)
+.claude/skills/geo/.venv/
