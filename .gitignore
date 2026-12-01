@@ -38,3 +38,10 @@ __pycache__/
 
 # GEO skills runtime (created by "geo-py setup", never commit)
 .claude/skills/geo/.venv/
+
+# Google API credentials (Search Console etc.): keep these OUTSIDE the repo, in ~/.config/claude-seo/
+service_account*.json
+client_secret*.json
+google-api.json
+oauth-token.json
+backlinks-api.json
