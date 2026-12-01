@@ -17,7 +17,7 @@ export default function Contact() {
 
   return (
     <>
-      <Seo title="Contact" description={contact.lead} />
+      <Seo />
       <PageHero crumbs={[['Contact']]} title={contact.title} lead={contact.lead} image="/qa/home/quickair-piping-connected-to-a-compressor.jpg">
         <Button href={company.phoneHref} icon={<Phone />}>Call {company.phone}</Button>
         <Button href={`mailto:${company.email}`} variant="secondary" icon={<Mail />}>{company.email}</Button>

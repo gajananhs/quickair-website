@@ -1,10 +1,23 @@
-# Single-page app: send every URL that is not a real file to index.html,
-# so pages such as /products open directly and survive a refresh.
+# Single-page app on Apache / LiteSpeed (Hostinger).
+# The build (scripts/vite-plugin-seo.js) fills in the "@seo-rules" line below with
+# redirects from the old site and one rule per page, so keep that line.
+# Any other address gets the "page not found" screen with a real 404 status.
+ErrorDocument 404 /_pages/404.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
+
+  # The per-page files are served through their real address only.
+  RewriteCond %{THE_REQUEST} \s/_pages/ [NC]
+  RewriteRule ^ - [R=404,L]
+
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  # @seo-rules
+
+  # /about/ -> /about
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
 </IfModule>
