@@ -4,7 +4,7 @@
  *                               title, description, canonical link, share tags and structured data
  *   - dist/_pages/404.html      the shell for unknown addresses (marked "noindex");
  *     dist/404.html             the same file where Vercel looks for it
- *   - dist/sitemap.xml, dist/robots.txt
+ *   - dist/sitemap.xml, dist/robots.txt, dist/llms.txt
  *   - the page and redirect rules inside dist/.htaccess
  * All values come from src/data/seo.js, the same file the browser uses.
  *
@@ -81,6 +81,7 @@ export default function seoPlugin() {
         '',
       ].join('\n')
       await writeFile(join(outDir, 'sitemap.xml'), sitemap)
+      await writeFile(join(outDir, 'llms.txt'), seo.llmsTxt())
       await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${seo.absoluteUrl('/sitemap.xml')}\n`)
 
       const redirectRules = Object.entries(seo.legacyRedirects).map(([from, to]) => `  RewriteRule ^${escapeRule(from)}/?$ ${to} [R=301,L]`)
@@ -98,7 +99,7 @@ export default function seoPlugin() {
         this.warn(`vercel.json redirects differ from legacyRedirects in src/data/seo.js: ${[...stale.map(([from]) => from), ...extra].join(', ')}`)
       }
 
-      this.info?.(`SEO: ${pages.length} pages, ${redirectRules.length} redirects, sitemap.xml, robots.txt`)
+      this.info?.(`SEO: ${pages.length} pages, ${redirectRules.length} redirects, sitemap.xml, robots.txt, llms.txt`)
     },
   }
 }

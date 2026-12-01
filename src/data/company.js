@@ -30,9 +30,14 @@ export const company = {
     short: 'Yeshwanthpur, Bengaluru',
     region: 'Karnataka 560022, India',
     mapLabel: '85 A, Gate no 6, Mahalakshmi Layout, APMC Yard, Yeshwanthpur, Bengaluru 560022',
+    /** Office coordinates, taken from the Google Maps embed below. */
+    geo: { latitude: 13.02209, longitude: 77.54095 },
     mapUrl: 'https://maps.google.com/maps?q=85%20A%2C%20Gate%20no%206%2C%20Mahalakshmi%20Layout%2C%20APMC%20Yard%2C%20Yeshwanthpur%20Industrial%20Suburb%2C%20Yeswanthpur%2C%20Bengaluru%2C%20Karnataka%20560022',
     mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.21323144134!2d77.54094817454731!3d13.022089013770346!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3d8bf9bb14fb%3A0x18d1920a427d2edf!2sCanares%20Automation%20Pvt%20Ltd!5e0!3m2!1sen!2sin',
   },
+  /** Founding year and markets, as published on quickair.in (about page and homepage figures). */
+  foundingYear: '1998',
+  countriesServed: ['India', 'United States', 'Australia', 'Germany', 'Serbia'],
   dealerRegistrationUrl: 'https://app.quickair.in/dealer-registration.php',
   social: [
     { label: 'YouTube', href: 'https://youtu.be/RZYnPhbRzBM' },
