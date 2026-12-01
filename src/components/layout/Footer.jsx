@@ -76,7 +76,8 @@ export default function Footer() {
       </Container>
 
       <Container className="border-t border-(--line) py-6 text-xs text-(--fg-muted)">
-        <p>© {new Date().getFullYear()} {company.brand}. All rights reserved.</p>
+        {/* The prerendered year is fixed at build time and may lag the browser's year until the next build; don't treat that as a hydration error */}
+        <p suppressHydrationWarning>© {new Date().getFullYear()} {company.brand}. All rights reserved.</p>
       </Container>
     </footer>
   )

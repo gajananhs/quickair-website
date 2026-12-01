@@ -1,7 +1,8 @@
 /**
  * Build step for search engines. After Vite writes dist/, this adds:
- *   - dist/_pages/<route>.html  one copy of the app shell per page, with that page's own
- *                               title, description, canonical link, share tags and structured data
+ *   - dist/_pages/<route>.html  one HTML file per page, with that page's own title, description,
+ *                               canonical link, share tags and structured data, and the page itself
+ *                               prerendered into #root by src/entry-server.jsx (main.jsx hydrates it)
  *   - dist/_pages/404.html      the shell for unknown addresses (marked "noindex");
  *     dist/404.html             the same file where Vercel looks for it
  *   - dist/sitemap.xml, dist/robots.txt
@@ -18,6 +19,7 @@ import { createServer } from 'vite'
 const START = '<!--seo:start-->'
 const END = '<!--seo:end-->'
 const HTACCESS_SLOT = '# @seo-rules'
+const ROOT = '<div id="root"></div>'
 
 const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const escapeRule = (path) => path.replace(/^\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -42,36 +44,56 @@ export default function seoPlugin() {
       outDir = join(root, config.build.outDir)
     },
     async closeBundle() {
-      // Load the metadata module through Vite so its "@/..." and JSON imports resolve.
-      const server = await createServer({ configFile: false, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
-      let seo
-      try {
-        seo = await server.ssrLoadModule('/src/data/seo.js')
-      } finally {
-        await server.close()
-      }
-
+      // Load the metadata module and the server render entry through Vite, with the project's
+      // own config, so "@/..." imports, JSON and JSX resolve exactly as in the browser build.
+      const server = await createServer({
+        configFile: join(root, 'vite.config.js'),
+        server: { middlewareMode: true },
+        appType: 'custom',
+        logLevel: 'error',
+        optimizeDeps: { noDiscovery: true },
+      })
       const shell = await readFile(join(outDir, 'index.html'), 'utf8')
       const [before, rest] = shell.split(START)
       const after = rest?.split(END)[1]
       if (after === undefined) throw new Error(`index.html must keep the ${START} ... ${END} block in <head>`)
-      const write = async (file, meta) => {
-        await mkdir(dirname(file), { recursive: true })
-        await writeFile(file, before + renderHead(seo, meta) + after)
-      }
+      if (!after.includes(ROOT)) throw new Error(`index.html must keep an empty ${ROOT} in <body>`)
 
-      const pages = seo.allPages()
+      let seo
+      let pages
       const pageRules = []
-      for (const meta of pages) {
-        if (meta.path === '/') {
-          await write(join(outDir, 'index.html'), meta)
-          continue
+      try {
+        seo = await server.ssrLoadModule('/src/data/seo.js')
+        const { render } = await server.ssrLoadModule('/src/entry-server.jsx')
+
+        // Each page is written with its own <head> tags and its rendered body, so crawlers
+        // that do not run JavaScript still read the full page text. main.jsx hydrates it.
+        const write = async (file, meta, url) => {
+          let body
+          try {
+            body = await render(url)
+          } catch (error) {
+            throw new Error(`Prerender failed for ${url}: ${error.message}`, { cause: error })
+          }
+          await mkdir(dirname(file), { recursive: true })
+          await writeFile(file, before + renderHead(seo, meta) + after.replace(ROOT, () => ROOT.replace('></', () => `>${body}</`)))
         }
-        await write(join(outDir, '_pages', meta.path.slice(1) + '.html'), meta)
-        pageRules.push(`  RewriteRule ^${escapeRule(meta.path)}$ /_pages${meta.path}.html [L]`)
+
+        pages = seo.allPages()
+        for (const meta of pages) {
+          if (meta.path === '/') {
+            await write(join(outDir, 'index.html'), meta, '/')
+            continue
+          }
+          await write(join(outDir, '_pages', meta.path.slice(1) + '.html'), meta, meta.path)
+          pageRules.push(`  RewriteRule ^${escapeRule(meta.path)}$ /_pages${meta.path}.html [L]`)
+        }
+        // Any unknown address renders the NotFound page.
+        await write(join(outDir, '_pages', '404.html'), seo.seoFor('/404'), '/404')
+        await write(join(outDir, '404.html'), seo.seoFor('/404'), '/404')
+      } finally {
+        await server.close()
       }
-      await write(join(outDir, '_pages', '404.html'), seo.seoFor('/404'))
-      await write(join(outDir, '404.html'), seo.seoFor('/404'))
 
       const sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>',
