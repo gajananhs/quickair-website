@@ -10,7 +10,7 @@ import articles from './generated/articles.json'
 import { about, caseStudies } from './about'
 import { company, contact } from './company'
 import { ROUTES } from './navigation'
-import { fullName, products, productsIntro } from './products'
+import { fullName, groups, products, productsIntro } from './products'
 import { galleryIntro, services } from './services'
 
 export const SITE_NAME = company.siteName
@@ -66,6 +66,7 @@ const productPages = Object.fromEntries(
       image: p.image?.src,
       crumb: fullName(p),
       parent: ROUTES.products,
+      schema: (meta) => productNode(p, meta),
     },
   ]),
 )
@@ -91,14 +92,33 @@ const pages = { ...staticPages, ...productPages, ...articlePages }
 
 const ORG_ID = absoluteUrl('/') + '#organization'
 
+/** Schema.org Product for one product page. No prices or reviews: the site publishes none. */
+const productNode = (p, meta) => ({
+  '@type': 'Product',
+  '@id': meta.url + '#product',
+  name: fullName(p),
+  description: meta.description,
+  url: meta.url,
+  ...(p.image && { image: meta.image }),
+  brand: { '@type': 'Brand', name: company.brand },
+  manufacturer: { '@id': ORG_ID },
+  category: groups.find((g) => g.id === p.group)?.title,
+  ...(p.specs && { additionalProperty: p.specs.map(([name, value]) => ({ '@type': 'PropertyValue', name, value })) }),
+})
+
 const organization = () => ({
-  '@type': 'Organization',
+  '@type': ['Organization', 'LocalBusiness'],
   '@id': ORG_ID,
   name: company.brand,
   alternateName: company.siteName,
   legalName: company.legalName,
   url: absoluteUrl('/'),
   logo: absoluteUrl(LOGO),
+  image: absoluteUrl(DEFAULT_IMAGE),
+  foundingDate: company.foundingYear,
+  areaServed: company.countriesServed.map((name) => ({ '@type': 'Country', name })),
+  geo: { '@type': 'GeoCoordinates', ...company.address.geo },
+  hasMap: company.address.mapUrl,
   description: company.summary,
   email: company.email,
   telephone: company.phoneHref.replace('tel:', ''),
@@ -142,6 +162,8 @@ const structuredData = (path, meta) => {
   } else {
     graph.push(breadcrumbs(path))
   }
+  const extra = pages[path]?.schema?.(meta)
+  if (extra) graph.push(extra)
   if (meta.type === 'article') {
     graph.push({
       '@type': 'Article',
@@ -212,4 +234,29 @@ export const legacyRedirects = {
   '/pressure-drop-calculator': ROUTES.pressureDrop,
   '/electricity-power-calculator': ROUTES.electricityCost,
   ...Object.fromEntries(articles.filter((a) => a.originalUrl).map((a) => [normalise(new URL(a.originalUrl).pathname), articlePath(a)])),
+}
+
+const LLMS_SECTIONS = [
+  ['Main pages', (p) => !p.path.startsWith('/products/') && !p.path.startsWith('/blog/') && !p.path.startsWith('/case-studies/') && !p.path.startsWith('/calculators')],
+  ['Calculators', (p) => p.path.startsWith('/calculators')],
+  ['Products', (p) => p.path.startsWith('/products/')],
+  ['Guides', (p) => p.path.startsWith('/blog/')],
+  ['Case studies', (p) => p.path.startsWith('/case-studies/')],
+]
+
+/** Contents of /llms.txt: a plain-text map of the site for AI assistants (llmstxt.org format). */
+export function llmsTxt() {
+  const all = allPages()
+  const lines = [
+    `# ${company.siteName}`,
+    '',
+    `> ${company.summary}`,
+    '',
+    `Based in ${company.address.short}, India. Founded ${company.foundingYear}. Sales: ${company.email}, ${company.phoneDisplay}.`,
+  ]
+  for (const [title, test] of LLMS_SECTIONS) {
+    lines.push('', `## ${title}`, '')
+    for (const p of all.filter(test)) lines.push(`- [${p.heading}](${p.url}): ${p.description}`)
+  }
+  return lines.join('\n') + '\n'
 }
