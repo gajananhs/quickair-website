@@ -11,6 +11,8 @@ export const company = {
   brand: 'Quickair',
   siteName: 'Quick Air',
   legalName: 'Canares Automation Pvt. Ltd.',
+  /** Public address of the live site, no trailing slash. Used for canonical links, the sitemap and share previews. */
+  url: 'https://www.quickair.in',
   tagline: 'Quick. Modular. Efficient.',
   summary: 'Quickair is the modular piping brand of Canares Automation Pvt. Ltd. We give industry end-to-end engineering support for compressed air, vacuum and industrial gases.',
   metaDescription: 'Quickair aluminium compressed air piping: leak-free, modular push-fit pipes and fittings for compressed air, vacuum and industrial gases. 26+ years of modular piping experience.',

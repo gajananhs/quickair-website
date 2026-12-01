@@ -49,7 +49,7 @@ export function BlogIndex() {
 
   return (
     <>
-      <Seo title="Blog" description={blogIndex.intro} />
+      <Seo />
       <PageHero crumbs={[['Blog']]} title="Blog" lead={blogIndex.intro} image="/qa/gallery/large-bore-line-with-flanged-valves.jpg" />
       <Section theme="alu">
         <label className="relative mb-10 block max-w-md">
@@ -81,7 +81,7 @@ export function BlogIndex() {
 export function CaseStudies() {
   return (
     <>
-      <Seo title="Case Study" description="Results from QuickAir installations." image={caseStudies[0].cover} />
+      <Seo />
       <PageHero crumbs={[['Case Study']]} title="Case Study" lead="Results from QuickAir installations." image={caseStudies[0].cover} />
       <Section theme="light">
         <ol className="flex flex-col">
@@ -139,7 +139,7 @@ export function Article() {
 
   return (
     <>
-      <Seo title={article.title} description={article.description} image={article.image} />
+      <Seo />
       <ReadingProgress target={body} />
       <PageHero crumbs={[[isCase ? 'Case Study' : 'Blog', back], [article.cardTitle || article.title]]} title={article.title} lead={article.subtitle || article.description} image={article.image || FALLBACK_IMAGE} />
       <Section theme="light" key={slug}>

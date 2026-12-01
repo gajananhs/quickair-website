@@ -135,7 +135,7 @@ function OtherCalculators() {
 export function CalculatorsHub() {
   return (
     <>
-      <Seo title="Calculator" description={services.resourcesLead} />
+      <Seo />
       <PageHero crumbs={[['Calculator']]} title="Calculator" lead={services.resourcesLead} image="/qa/gallery/flow-marked-manifold.jpg" />
       <Section theme="light">
         <Reveal as="ul" stagger className="grid gap-6 md:grid-cols-3">
@@ -171,7 +171,7 @@ export function PipeSizeCalculator() {
 
   return (
     <>
-      <Seo title="QuickAir Pipe Size & Pressure Drop Calculator" description="Pipe Size Calculator By Flow Of Air & Inert Gases. Find the right QuickAir pipe size for your flow and line length." />
+      <Seo />
       <Shell
         crumbs={[['Calculator', ROUTES.calculators], ['Pipe size']]}
         title="QuickAir Pipe Size & Pressure Drop Calculator"
@@ -231,7 +231,7 @@ export function PressureDropCalculator() {
 
   return (
     <>
-      <Seo title="QuickAir Pressure Drop Calculator" description="Pressure Drop Calculation. Check the pressure drop across your compressed air line." />
+      <Seo />
       <Shell
         crumbs={[['Calculator', ROUTES.calculators], ['Pressure drop']]}
         title="QuickAir Pressure Drop Calculator"
@@ -283,7 +283,7 @@ export function ElectricityCalculator() {
 
   return (
     <>
-      <Seo title="Compressed Air Electricity Cost Calculator" description="This compressed air electricity cost calculator estimates your compressor's running cost and the savings from an efficient piping upgrade." />
+      <Seo />
       <Shell
         crumbs={[['Calculator', ROUTES.calculators], ['Electricity power']]}
         title="Compressed Air Electricity Cost Calculator"

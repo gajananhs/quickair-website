@@ -295,7 +295,9 @@ Override for testing or demos (lasts for the browser tab, stored as `quickair-mo
 - Landmarks: `header`, `nav`, `main#main`, `footer`; skip link in `Layout`.
 - All interactive elements are keyboard reachable with the global `:focus-visible` ring. Dropdowns open on hover and on focus.
 - One `<h1>` per page; headings descend in order.
-- `<Seo>` on every page: unique title, meta description, Open Graph tags.
+- `<Seo />` on every page (`<Seo notFound />` on the 404 page). It takes no text itself: titles, descriptions, share images and structured data for every route live in `src/data/seo.js`. A new page needs an entry there.
+- `npm run build` also writes, from that same file (`scripts/vite-plugin-seo.js`): one HTML file per page in `dist/_pages/` with its own `<head>`, `sitemap.xml`, `robots.txt`, and the page and old-site redirect rules in `dist/.htaccess`. Unknown addresses return a real 404.
+- The live site address is `company.url` in `src/data/company.js`. Canonical links, the sitemap and share previews all use it.
 - No horizontal page scroll at any width.
 - Before calling a page done: `npm run build` passes, no console errors, checked at 375 px and 1440 px, and checked once with `?motion=reduce`.
 

@@ -28,7 +28,7 @@ export default function ProductDetail() {
 
   return (
     <>
-      <Seo title={name} description={product.specs ? product.specs.slice(0, 4).map(([k, v]) => `${k}: ${v}`).join('. ') : product.features.slice(0, 3).join(' ')} image={product.image?.src} />
+      <Seo />
 
       {/* product hero */}
       <section className="theme-dark relative isolate overflow-clip pt-header">

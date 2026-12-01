@@ -1,0 +1,89 @@
+/**
+ * Build step for search engines. After Vite writes dist/, this adds:
+ *   - dist/_pages/<route>.html  one copy of the app shell per page, with that page's own
+ *                               title, description, canonical link, share tags and structured data
+ *   - dist/_pages/404.html      the shell for unknown addresses (marked "noindex")
+ *   - dist/sitemap.xml, dist/robots.txt
+ *   - the page and redirect rules inside dist/.htaccess
+ * All values come from src/data/seo.js, the same file the browser uses.
+ */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { createServer } from 'vite'
+
+const START = '<!--seo:start-->'
+const END = '<!--seo:end-->'
+const HTACCESS_SLOT = '# @seo-rules'
+
+const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escapeRule = (path) => path.replace(/^\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function renderHead(seo, meta) {
+  const lines = [`<title>${escapeHtml(meta.title)}</title>`]
+  for (const [tag, attrs] of seo.headTags(meta)) {
+    lines.push(`<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${escapeHtml(v)}"`).join(' ')} />`)
+  }
+  if (meta.jsonLd) lines.push(`<script type="application/ld+json" id="seo-jsonld">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`)
+  return START + '\n    ' + lines.join('\n    ') + '\n    ' + END
+}
+
+export default function seoPlugin() {
+  let outDir
+  return {
+    name: 'quickair-seo',
+    apply: 'build',
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir)
+    },
+    async closeBundle() {
+      // Load the metadata module through Vite so its "@/..." and JSON imports resolve.
+      const server = await createServer({ configFile: false, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
+      let seo
+      try {
+        seo = await server.ssrLoadModule('/src/data/seo.js')
+      } finally {
+        await server.close()
+      }
+
+      const shell = await readFile(join(outDir, 'index.html'), 'utf8')
+      const [before, rest] = shell.split(START)
+      const after = rest?.split(END)[1]
+      if (after === undefined) throw new Error(`index.html must keep the ${START} ... ${END} block in <head>`)
+      const write = async (file, meta) => {
+        await mkdir(dirname(file), { recursive: true })
+        await writeFile(file, before + renderHead(seo, meta) + after)
+      }
+
+      const pages = seo.allPages()
+      const pageRules = []
+      for (const meta of pages) {
+        if (meta.path === '/') {
+          await write(join(outDir, 'index.html'), meta)
+          continue
+        }
+        await write(join(outDir, '_pages', meta.path.slice(1) + '.html'), meta)
+        pageRules.push(`  RewriteRule ^${escapeRule(meta.path)}$ /_pages${meta.path}.html [L]`)
+      }
+      await write(join(outDir, '_pages', '404.html'), seo.seoFor('/404'))
+
+      const sitemap = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...pages.map((p) => `  <url><loc>${escapeHtml(p.url)}</loc>${p.modified ? `<lastmod>${p.modified}</lastmod>` : ''}</url>`),
+        '</urlset>',
+        '',
+      ].join('\n')
+      await writeFile(join(outDir, 'sitemap.xml'), sitemap)
+      await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${seo.absoluteUrl('/sitemap.xml')}\n`)
+
+      const redirectRules = Object.entries(seo.legacyRedirects).map(([from, to]) => `  RewriteRule ^${escapeRule(from)}/?$ ${to} [R=301,L]`)
+      const htaccessFile = join(outDir, '.htaccess')
+      const htaccess = await readFile(htaccessFile, 'utf8')
+      if (!htaccess.includes(HTACCESS_SLOT)) throw new Error(`public/.htaccess must keep the "${HTACCESS_SLOT}" line`)
+      const rules = ['  # Addresses of the earlier quickair.in site', ...redirectRules, '', '  # One HTML file per page, each with its own title and description', ...pageRules].join('\n')
+      await writeFile(htaccessFile, htaccess.replace(new RegExp(`^.*${HTACCESS_SLOT}.*$`, 'm'), rules))
+
+      this.info?.(`SEO: ${pages.length} pages, ${redirectRules.length} redirects, sitemap.xml, robots.txt`)
+    },
+  }
+}

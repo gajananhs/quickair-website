@@ -93,7 +93,7 @@ export default function Products() {
 
   return (
     <>
-      <Seo title="Aluminium Pipe Fittings for Compressed Air" description="Explore Quickair's aluminium pipe fittings for compressed air, vacuum & inert gases, plus SS and PEX piping, valves & actuators. In-house extrusion." image={productsIntro.photos[0].src} />
+      <Seo />
       <PageHero crumbs={[['Products']]} title={productsIntro.title} lead={productsIntro.lead} image={productsIntro.photos[1].src} size="lg">
         <Button to="#enquiry" icon={<ArrowRight />}>Get a quote</Button>
         <Button href={productsIntro.mainCatalogue} download variant="secondary" icon={<Download />}>Download catalogue</Button>
