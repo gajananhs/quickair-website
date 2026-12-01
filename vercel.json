@@ -1,0 +1,202 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home-v3-preview",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/case-study",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/quickair-pipe-size-pressure-drop-calculator",
+      "destination": "/calculators/pipe-size",
+      "permanent": true
+    },
+    {
+      "source": "/pressure-drop-calculator",
+      "destination": "/calculators/pressure-drop",
+      "permanent": true
+    },
+    {
+      "source": "/electricity-power-calculator",
+      "destination": "/calculators/electricity-cost",
+      "permanent": true
+    },
+    {
+      "source": "/pressure-drop-in-compressed-air-piping",
+      "destination": "/blog/pressure-drop-in-compressed-air-piping",
+      "permanent": true
+    },
+    {
+      "source": "/pvc-vs-aluminium-compressed-air-pipe",
+      "destination": "/blog/pvc-vs-aluminium-compressed-air-pipe",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-audit",
+      "destination": "/blog/compressed-air-audit",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-receiver-tank",
+      "destination": "/blog/compressed-air-receiver-tank",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-pressure-drop",
+      "destination": "/blog/compressed-air-pressure-drop",
+      "permanent": true
+    },
+    {
+      "source": "/pvc-pipe-for-compressed-air",
+      "destination": "/blog/pvc-pipe-for-compressed-air",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-pipe-size-chart-2",
+      "destination": "/blog/compressed-air-pipe-size-chart-2",
+      "permanent": true
+    },
+    {
+      "source": "/cfm-vs-psi-explaination",
+      "destination": "/blog/cfm-vs-psi-explaination",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-flow-calculation",
+      "destination": "/blog/compressed-air-flow-calculation",
+      "permanent": true
+    },
+    {
+      "source": "/industrial-compressed-air-piping",
+      "destination": "/blog/industrial-compressed-air-piping",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-distribution-system",
+      "destination": "/blog/compressed-air-distribution-system",
+      "permanent": true
+    },
+    {
+      "source": "/air-pipe-fittings",
+      "destination": "/blog/air-pipe-fittings",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-fittings",
+      "destination": "/blog/compressed-air-fittings",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-piping",
+      "destination": "/blog/compressed-air-piping",
+      "permanent": true
+    },
+    {
+      "source": "/pipe-to-pipe-connector",
+      "destination": "/blog/pipe-to-pipe-connector",
+      "permanent": true
+    },
+    {
+      "source": "/air-piping-systems-suppliers",
+      "destination": "/blog/air-piping-systems-suppliers",
+      "permanent": true
+    },
+    {
+      "source": "/pex-compressed-air-piping-is-it-right-for-your-facility",
+      "destination": "/blog/pex-compressed-air-piping-is-it-right-for-your-facility",
+      "permanent": true
+    },
+    {
+      "source": "/stainless-steel-compressed-air-piping-when-to-use-it",
+      "destination": "/blog/stainless-steel-compressed-air-piping-when-to-use-it",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-leaks-in-manufacturing",
+      "destination": "/blog/compressed-air-leaks-in-manufacturing",
+      "permanent": true
+    },
+    {
+      "source": "/energy-efficient-piping",
+      "destination": "/blog/energy-efficient-piping",
+      "permanent": true
+    },
+    {
+      "source": "/corrosion-resistant-piping",
+      "destination": "/blog/corrosion-resistant-piping",
+      "permanent": true
+    },
+    {
+      "source": "/modular-piping-system",
+      "destination": "/blog/modular-piping-system",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-system-maintenance",
+      "destination": "/blog/compressed-air-system-maintenance",
+      "permanent": true
+    },
+    {
+      "source": "/modular-compressed-air-piping-installation",
+      "destination": "/blog/modular-compressed-air-piping-installation",
+      "permanent": true
+    },
+    {
+      "source": "/compressed-air-leak-detection",
+      "destination": "/blog/compressed-air-leak-detection",
+      "permanent": true
+    },
+    {
+      "source": "/air-pipe-sizing-guide",
+      "destination": "/blog/air-pipe-sizing-guide",
+      "permanent": true
+    },
+    {
+      "source": "/aluminium-vs-steel-compressed-air-pipe",
+      "destination": "/blog/aluminium-vs-steel-compressed-air-pipe",
+      "permanent": true
+    },
+    {
+      "source": "/aluminium-compressed-air",
+      "destination": "/blog/aluminium-compressed-air",
+      "permanent": true
+    },
+    {
+      "source": "/performance-comparison-of-gi-piping-vs-aluminium-modular-piping-quickair",
+      "destination": "/case-studies/performance-comparison-of-gi-piping-vs-aluminium-modular-piping-quickair",
+      "permanent": true
+    },
+    {
+      "source": "/leak-free-performance-of-quickair-modular-piping-system",
+      "destination": "/case-studies/leak-free-performance-of-quickair-modular-piping-system",
+      "permanent": true
+    },
+    {
+      "source": "/evolution-of-compressed-air-piping",
+      "destination": "/case-studies/evolution-of-compressed-air-piping",
+      "permanent": true
+    },
+    {
+      "source": "/influence-of-piping-material-on-pressure-drop-and-air-quality",
+      "destination": "/case-studies/influence-of-piping-material-on-pressure-drop-and-air-quality",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.+)",
+      "destination": "/_pages/$1.html"
+    }
+  ]
+}

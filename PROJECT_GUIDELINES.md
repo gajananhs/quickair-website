@@ -297,6 +297,7 @@ Override for testing or demos (lasts for the browser tab, stored as `quickair-mo
 - One `<h1>` per page; headings descend in order.
 - `<Seo />` on every page (`<Seo notFound />` on the 404 page). It takes no text itself: titles, descriptions, share images and structured data for every route live in `src/data/seo.js`. A new page needs an entry there.
 - `npm run build` also writes, from that same file (`scripts/vite-plugin-seo.js`): one HTML file per page in `dist/_pages/` with its own `<head>`, `sitemap.xml`, `robots.txt`, and the page and old-site redirect rules in `dist/.htaccess`. Unknown addresses return a real 404.
+- Hosting: Hostinger reads the generated `dist/.htaccess`; Vercel reads the committed `vercel.json` (same page rewrites and old-site redirects). The build warns if the redirects in `vercel.json` no longer match `legacyRedirects` in `src/data/seo.js`. There is no hand-written `robots.txt` or `sitemap.xml`; the build is the only source.
 - The live site address is `company.url` in `src/data/company.js`. Canonical links, the sitemap and share previews all use it.
 - No horizontal page scroll at any width.
 - Before calling a page done: `npm run build` passes, no console errors, checked at 375 px and 1440 px, and checked once with `?motion=reduce`.

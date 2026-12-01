@@ -1,0 +1,3 @@
+# The talk button backend is PHP, which Vercel does not run. Keep its private files out of the upload
+# so they are not served as plain text. (On Hostinger an .htaccess file blocks them.)
+public/api/private

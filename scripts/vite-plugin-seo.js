@@ -2,10 +2,14 @@
  * Build step for search engines. After Vite writes dist/, this adds:
  *   - dist/_pages/<route>.html  one copy of the app shell per page, with that page's own
  *                               title, description, canonical link, share tags and structured data
- *   - dist/_pages/404.html      the shell for unknown addresses (marked "noindex")
+ *   - dist/_pages/404.html      the shell for unknown addresses (marked "noindex");
+ *     dist/404.html             the same file where Vercel looks for it
  *   - dist/sitemap.xml, dist/robots.txt
  *   - the page and redirect rules inside dist/.htaccess
  * All values come from src/data/seo.js, the same file the browser uses.
+ *
+ * Hostinger reads the rules in .htaccess. Vercel reads vercel.json instead, which has to be
+ * committed, so the build only checks that its redirects still match and warns if they do not.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -28,12 +32,14 @@ function renderHead(seo, meta) {
 }
 
 export default function seoPlugin() {
+  let root
   let outDir
   return {
     name: 'quickair-seo',
     apply: 'build',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir)
+      root = config.root
+      outDir = join(root, config.build.outDir)
     },
     async closeBundle() {
       // Load the metadata module through Vite so its "@/..." and JSON imports resolve.
@@ -65,6 +71,7 @@ export default function seoPlugin() {
         pageRules.push(`  RewriteRule ^${escapeRule(meta.path)}$ /_pages${meta.path}.html [L]`)
       }
       await write(join(outDir, '_pages', '404.html'), seo.seoFor('/404'))
+      await write(join(outDir, '404.html'), seo.seoFor('/404'))
 
       const sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -82,6 +89,14 @@ export default function seoPlugin() {
       if (!htaccess.includes(HTACCESS_SLOT)) throw new Error(`public/.htaccess must keep the "${HTACCESS_SLOT}" line`)
       const rules = ['  # Addresses of the earlier quickair.in site', ...redirectRules, '', '  # One HTML file per page, each with its own title and description', ...pageRules].join('\n')
       await writeFile(htaccessFile, htaccess.replace(new RegExp(`^.*${HTACCESS_SLOT}.*$`, 'm'), rules))
+
+      const vercel = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8').catch(() => '{}'))
+      const listed = Object.fromEntries((vercel.redirects || []).map((r) => [r.source, r.destination]))
+      const stale = Object.entries(seo.legacyRedirects).filter(([from, to]) => listed[from] !== to)
+      const extra = Object.keys(listed).filter((from) => !(from in seo.legacyRedirects))
+      if (stale.length || extra.length) {
+        this.warn(`vercel.json redirects differ from legacyRedirects in src/data/seo.js: ${[...stale.map(([from]) => from), ...extra].join(', ')}`)
+      }
 
       this.info?.(`SEO: ${pages.length} pages, ${redirectRules.length} redirects, sitemap.xml, robots.txt`)
     },
