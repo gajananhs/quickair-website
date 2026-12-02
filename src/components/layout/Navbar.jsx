@@ -54,9 +54,13 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    // Reading scrollY forces a layout: do the first read in an animation frame, not mid-hydration.
+    const first = requestAnimationFrame(onScroll)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      cancelAnimationFrame(first)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
   useEffect(() => setOpen(false), [pathname])

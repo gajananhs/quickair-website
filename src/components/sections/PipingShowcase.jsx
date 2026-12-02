@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { allow3DMotion, gsap, ScrollTrigger } from '@/lib/motion'
 import { cn } from '@/lib/cn'
 import { Container } from '@/components/ui'
@@ -64,6 +64,15 @@ export default function PipingShowcase() {
   const [active, setActive] = useState(0)
   // Follows allow3DMotion(), not the device's reduced-motion setting (see lib/motion.js).
   const [reduced] = useState(() => !allow3DMotion())
+  const [near, setNear] = useState(false) // within about a screen of the section: time to load the 3D scene
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return setNear(true)
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && (setNear(true), observer.disconnect()), { rootMargin: '100% 0px' })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   // Not useGsap(): that hook skips its callback when the device asks for reduced motion.
   useLayoutEffect(() => {
@@ -95,9 +104,16 @@ export default function PipingShowcase() {
 
         {/* 3D stage */}
         <div className={cn('absolute inset-0', reduced && 'relative h-[60svh]')}>
-          <Suspense fallback={null}>
-            <AssemblyCanvas ref={canvasRef} shift />
-          </Suspense>
+          {/* The scene is far below the first screen, so its code is only fetched (and the scene built)
+              once the visitor is within about a screen of it. Until then an empty container with the
+              same markup stands in, which keeps the prerendered HTML matching. */}
+          {near ? (
+            <Suspense fallback={null}>
+              <AssemblyCanvas ref={canvasRef} shift />
+            </Suspense>
+          ) : (
+            <div aria-hidden="true" className="h-full w-full" />
+          )}
         </div>
 
         {/* Scrim keeps captions readable over the model */}

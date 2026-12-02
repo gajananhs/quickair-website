@@ -301,6 +301,18 @@ Override for testing or demos (lasts for the browser tab, stored as `quickair-mo
 - Structured data (also in `src/data/seo.js`): Organization + LocalBusiness and WebSite on the homepage, Product on each product page, Article on guides and case studies, breadcrumbs everywhere. It only uses facts from the data files; add prices, reviews, authors or `sameAs` links there once real ones exist.
 - The live site address is `company.url` in `src/data/company.js`. Canonical links, the sitemap and share previews all use it.
 - No horizontal page scroll at any width.
+### Performance rules (mobile PageSpeed)
+
+Measured with Lighthouse (mobile, 4x CPU, slow 4G). Keep these when changing the home page or the build:
+
+- **Prerender must paint.** `src/entry-server.jsx` passes `progressiveChunkSize: Infinity` so the page text is inline in the HTML. Without it React hides large Suspense content in a block that only a script reveals, and nothing paints until JavaScript runs. A built page must contain no `<div hidden`, `$RC(` or `<template id="B:`.
+- **The app starts after the first paint.** `scripts/vite-plugin-seo.js` (`deferApp`) replaces the module script with a loader that runs after the first frame, so the CSS and HTML are not slowed by the JavaScript download. Keep the semicolons in that loader.
+- **3D is deferred and capability-gated.** `HeroAssembly` fetches three.js only after the page has loaded and is idle (`lib/idle.js`), and only on devices with real graphics hardware (`lib/gpu.js`). Software renderers (SwiftShader, llvmpipe) freeze the page while WebGL draws on the CPU, so they get a still picture of the model instead (`public/qa/home/hero-assembly-*.webp`, drawn on a canvas so it is not counted as page content). To refresh the pictures after the model changes, capture the hero canvas at phone and desktop size with a transparent background. `AssemblyCanvas` builds its scene only when its container is within about 400 px of the screen; `PipingShowcase` fetches its scene code only when the section is within one screen.
+- **Reveals set up when needed.** `Reveal` creates its GSAP tween when the block is about to be seen (`lib/inview.js`), not for every block at load. Blocks start hidden by CSS (`[data-reveal]`).
+- **Article bodies stay out of the startup bundle.** Pages that need only titles, images and dates import `virtual:articles-meta` (`scripts/vite-plugin-articles-meta.js`); only the article page imports `data/articles.js` with the full text.
+- **Third-party widget loads late.** The Quick Air Assistant widget is added by an inline loader in `index.html` on the first touch, click, key press or scroll, or about 6 s after the page has loaded.
+- **Early images are right-sized.** Banners and the intro photo have `srcset` variants (`-800.webp`, `-640.webp`). Add a variant when adding a large image near the top of a page.
+
 - Before calling a page done: `npm run build` passes, no console errors, checked at 375 px and 1440 px, and checked once with `?motion=reduce`.
 
 ## 8. Routes

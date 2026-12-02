@@ -24,30 +24,60 @@ export default function AssemblyCanvas({ className, idle = false, shift = false,
   const anchorRef = useRef(onAnchor)
   anchorRef.current = onAnchor
 
+  // The scene is only built once its container is near the screen, so a canvas far down
+  // the page costs nothing until the visitor gets close. Values set before then are kept
+  // and applied when the scene starts.
+  const pending = useRef({ progress: null, explode: null })
+
   useImperativeHandle(ref, () => ({
-    setProgress: (value) => sceneRef.current?.setProgress(value),
-    setExplode: (value) => sceneRef.current?.setExplode(value),
+    setProgress: (value) => {
+      pending.current.progress = value
+      sceneRef.current?.setProgress(value)
+    },
+    setExplode: (value) => {
+      pending.current.explode = value
+      sceneRef.current?.setExplode(value)
+    },
     clearHover: () => sceneRef.current?.clearHover(),
   }))
 
   useEffect(() => {
+    const container = containerRef.current
     const reduced = !allow3DMotion()
-    try {
-      sceneRef.current = createAssemblyScene(containerRef.current, {
-        idle: idle && !reduced,
-        animate: !reduced,
-        interactive: !reduced,
-        shift,
-        explore,
-        links,
-        onHover: (info) => hoverRef.current?.(info),
-        onPick: (info, pointerType) => pickRef.current?.(info, pointerType),
-        onAnchor: (x, y) => anchorRef.current?.(x, y),
-      })
-    } catch (error) {
-      console.warn('AssemblyCanvas: WebGL scene could not start', error)
+    let observer = null
+    const build = () => {
+      try {
+        sceneRef.current = createAssemblyScene(container, {
+          idle: idle && !reduced,
+          animate: !reduced,
+          interactive: !reduced,
+          shift,
+          explore,
+          links,
+          onHover: (info) => hoverRef.current?.(info),
+          onPick: (info, pointerType) => pickRef.current?.(info, pointerType),
+          onAnchor: (x, y) => anchorRef.current?.(x, y),
+        })
+        if (pending.current.progress !== null) sceneRef.current.setProgress(pending.current.progress)
+        if (pending.current.explode !== null) sceneRef.current.setExplode(pending.current.explode)
+      } catch (error) {
+        console.warn('AssemblyCanvas: WebGL scene could not start', error)
+      }
+    }
+    if (typeof IntersectionObserver === 'undefined') build()
+    else {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return
+          observer.disconnect()
+          build()
+        },
+        { rootMargin: '400px' },
+      )
+      observer.observe(container)
     }
     return () => {
+      observer?.disconnect()
       sceneRef.current?.dispose()
       sceneRef.current = null
     }

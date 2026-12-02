@@ -23,6 +23,25 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script src="https://voice-agent-two-topaz.vercel.app/widget.js" data-title="Quick Air Assistant" data-position="left" defer></script>
+    <!-- Quick Air Assistant (third-party widget, ~52 KB). It is not needed for the first paint, so it loads on the
+         visitor's first touch, click, key press or scroll, or about 6 seconds after the page has finished loading. -->
+    <script>
+      (function () {
+        var done = false
+        var events = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'mousemove']
+        function load() {
+          if (done) return
+          done = true
+          events.forEach(function (name) { removeEventListener(name, load) })
+          var s = document.createElement('script')
+          s.src = 'https://voice-agent-two-topaz.vercel.app/widget.js'
+          s.setAttribute('data-title', 'Quick Air Assistant')
+          s.setAttribute('data-position', 'left')
+          document.body.appendChild(s)
+        }
+        events.forEach(function (name) { addEventListener(name, load, { passive: true }) })
+        addEventListener('load', function () { setTimeout(load, 6000) })
+      })()
+    </script>
   </body>
 </html>

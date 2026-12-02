@@ -1,9 +1,52 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ZoomIn } from 'lucide-react'
 import { ROUTES } from '@/data/navigation'
 import { cn } from '@/lib/cn'
-import AssemblyCanvas from '@/components/three/AssemblyCanvas'
+import { afterLoadIdle } from '@/lib/idle'
+import { hasGpuWebGL } from '@/lib/gpu'
+
+/** Same markup as AssemblyCanvas's container, so the prerendered HTML still matches. */
+function EmptyStage({ className }) {
+  return <div aria-hidden="true" className={cn('h-full w-full', className)} />
+}
+
+/**
+ * Picture of the 3D model for devices with no graphics hardware (see lib/gpu.js), drawn on a
+ * canvas the same way the live scene is, so it is decoration and not page content. It takes
+ * part in layout exactly like the live canvas does (a block with the default 2:1 shape on phones).
+ * The two images are the model as the live scene draws it, at phone and desktop framing.
+ */
+function StillModel() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const canvas = ref.current
+    const context = canvas.getContext('2d')
+    const image = new Image()
+    const draw = () => {
+      const { clientWidth: w, clientHeight: h } = canvas
+      if (!image.naturalWidth || !w || !h) return
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(w * ratio)
+      canvas.height = Math.round(h * ratio)
+      const fit = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight)
+      const dw = image.naturalWidth * fit
+      const dh = image.naturalHeight * fit
+      context.clearRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(image, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh)
+    }
+    image.onload = draw
+    image.src = window.matchMedia('(min-width: 1024px)').matches ? '/qa/home/hero-assembly-desktop.webp' : '/qa/home/hero-assembly-mobile.webp'
+    const observer = new ResizeObserver(draw)
+    observer.observe(canvas)
+    return () => observer.disconnect()
+  }, [])
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none block h-full w-full" />
+}
+
+// The 3D scene (three.js, ~145 kB gzipped) is fetched once the page has loaded and is idle, and only
+// on devices with real graphics hardware. Elsewhere the still image below is shown instead.
+const AssemblyCanvas = lazy(() => afterLoadIdle().then(() => (hasGpuWebGL() ? import('@/components/three/AssemblyCanvas') : { default: EmptyStage })))
 
 /**
  * Product page for each part of the 3D assembly (part names come from
@@ -35,6 +78,7 @@ export default function HeroAssembly() {
   const hideTimer = useRef(0)
   const [tip, setTip] = useState(null) // { id, name, touch }
   const tipNow = useRef(null) // read synchronously: scene callbacks can fire back to back
+  const [still, setStill] = useState(false) // no graphics hardware: show a picture of the model
 
   const show = (info, touch = false) => {
     clearTimeout(hideTimer.current)
@@ -84,9 +128,22 @@ export default function HeroAssembly() {
 
   useEffect(() => () => clearTimeout(hideTimer.current), [])
 
+  useEffect(() => {
+    let live = true
+    afterLoadIdle().then(() => {
+      if (live && !hasGpuWebGL()) setStill(true)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+
   return (
     <div ref={wrapRef} className="relative h-full w-full">
-      <AssemblyCanvas ref={canvasRef} idle links onHover={onHover} onPick={onPick} onAnchor={onAnchor} />
+      <Suspense fallback={null}>
+        <AssemblyCanvas ref={canvasRef} idle links onHover={onHover} onPick={onPick} onAnchor={onAnchor} />
+      </Suspense>
+      {still && <StillModel />}
 
       {/* zoom cue: sits above the model, clear of its parts, and never takes pointer events */}
       <div className="pointer-events-none absolute top-2 right-(--gutter) flex max-w-[calc(100%-2*var(--gutter))] items-center gap-3 lg:top-[calc(var(--spacing-header)+1.75rem)] lg:flex-row-reverse lg:text-right">

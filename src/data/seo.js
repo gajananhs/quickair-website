@@ -6,7 +6,7 @@
  */
 import blogIndex from './generated/blog-index.json'
 import gallery from './generated/gallery.json'
-import articles from './generated/articles.json'
+import articles from 'virtual:articles-meta' // metadata only: the article bodies are not needed here
 import { about, caseStudies } from './about'
 import { company, contact } from './company'
 import { ROUTES } from './navigation'
