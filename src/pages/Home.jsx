@@ -21,6 +21,7 @@ import Testimonials from '@/components/sections/Testimonials'
 import ClientMarquee from '@/components/sections/ClientMarquee'
 import ContactCta from '@/components/sections/ContactCta'
 
+// Small wrapper: the heavy 3D scene it loads is fetched later, once the page is idle (see HeroAssembly).
 const HeroAssembly = lazy(() => import('@/components/three/HeroAssembly'))
 
 function Hero() {
@@ -128,7 +129,7 @@ function Campaigns() {
         {heroSlides.map((slide) => (
           <li key={slide.src} className="w-[min(88vw,64rem)] shrink-0 snap-center">
             <figure className="group relative overflow-hidden rounded-panel border border-white/10">
-              <img src={slide.src} alt={slide.alt} loading="lazy" className="aspect-[16/7] w-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
+              <img src={slide.src} srcSet={slide.srcSet} sizes="(min-width: 1024px) 1024px, 88vw" alt={slide.alt} loading="lazy" fetchPriority="low" decoding="async" className="aspect-[16/7] w-full object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-105" />
               <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-navy-950/95 to-transparent p-5 pt-16 sm:p-8 sm:pt-24">
                 <span className="block font-display text-h3 font-semibold text-white">{slide.title}</span>
                 <span className="mt-1 block max-w-2xl text-sm text-alu-300 sm:text-base">{slide.text}</span>
@@ -157,7 +158,7 @@ export default function Home() {
       <Section theme="light" id="about">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <div className="relative">
-            <ImageReveal parallax src={intro.image.src} alt={intro.image.alt} className="aspect-[823/793] rounded-panel" />
+            <ImageReveal parallax src={intro.image.src} srcSet={intro.image.srcSet} sizes="(min-width: 1024px) 40vw, 92vw" alt={intro.image.alt} className="aspect-[823/793] rounded-panel" />
             <Reveal variant="scale" delay={0.3} className="absolute -right-3 -bottom-6 rounded-card bg-navy-900 px-6 py-5 text-white shadow-glow sm:-right-8">
               <span className="block font-display text-h2 font-semibold text-cyan-400">{intro.badge.value}</span>
               <span className="block max-w-[11rem] text-sm text-alu-300">{intro.badge.label}</span>

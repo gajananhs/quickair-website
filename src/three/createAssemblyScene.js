@@ -355,6 +355,12 @@ export function createAssemblyScene(container, { idle = false, animate = true, i
   let introStart = null
   let frame = 0
   let disposed = false
+  let ready = false // shaders compiled: nothing is drawn before this
+  let visible = false // container on screen (set by the IntersectionObserver below)
+  // On phones the slow idle turn does not need 60 fps: drawing every other frame halves the
+  // GPU and CPU work with no visible difference. Interactive diagrams keep the full rate.
+  const minFrame = lowPower && !explore ? 1000 / 30 : 0
+  let lastDraw = 0
   let aspect = 1
   const clock = new THREE.Clock()
   const tmp = V(0, 0, 0)
@@ -432,8 +438,13 @@ export function createAssemblyScene(container, { idle = false, animate = true, i
     assembly.rotation.y = idle ? time * 0.06 : 0
   }
 
-  const render = () => {
+  const render = (now = performance.now()) => {
     if (disposed) return
+    if (minFrame && now - lastDraw < minFrame - 2) {
+      frame = requestAnimationFrame(render)
+      return
+    }
+    lastDraw = now
     // Wall-clock timing: the result is the same at 2 fps or 120 fps.
     const dt = Math.min(clock.getDelta(), 0.25)
     const time = clock.elapsedTime
@@ -451,7 +462,7 @@ export function createAssemblyScene(container, { idle = false, animate = true, i
     frame = requestAnimationFrame(render)
   }
   const start = () => {
-    if (!animate || frame || disposed) return
+    if (!ready || !animate || frame || disposed) return
     clock.getDelta()
     frame = requestAnimationFrame(render)
   }
@@ -460,6 +471,7 @@ export function createAssemblyScene(container, { idle = false, animate = true, i
     frame = 0
   }
   const renderOnce = () => {
+    if (!ready || disposed) return
     apply(progress, 0)
     renderer.render(scene, camera)
     updateLinks?.()
@@ -679,10 +691,25 @@ export function createAssemblyScene(container, { idle = false, animate = true, i
   const resizeObserver = new ResizeObserver(resize)
   resizeObserver.observe(container)
 
-  const intersectionObserver = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()))
+  const intersectionObserver = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    if (visible) start()
+    else stop()
+  })
   intersectionObserver.observe(container)
 
   resize()
+
+  // Compile the shaders without blocking the main thread (the browser does it in parallel
+  // where it can), then draw the first frame.
+  const begin = () => {
+    if (disposed) return
+    ready = true
+    resize()
+    if (visible) start()
+  }
+  if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(begin, begin)
+  else begin()
 
   return {
     /** explore mode: 0 = assembled, 1 = fully exploded */

@@ -1,5 +1,5 @@
 /** /about/ and /case-study/, verbatim from https://www.quickair.in (crawled 18 Nov 2026). */
-import articles from './generated/articles.json'
+import articles from 'virtual:articles-meta' // article list without the body text (see scripts/vite-plugin-articles-meta.js)
 
 export const about = {
   metaTitle: 'Compressed Air Piping Manufacturer India',
@@ -79,4 +79,3 @@ const CASE_ORDER = [
 
 export const caseStudies = CASE_ORDER.map(([slug, label, image], i) => ({ ...articles.find((a) => a.slug === slug), number: i + 1, label, cover: image }))
 export const guides = articles.filter((a) => a.kind === 'guide')
-export const getArticle = (slug) => articles.find((a) => a.slug === slug)

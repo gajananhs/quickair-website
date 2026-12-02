@@ -33,6 +33,45 @@ function renderHead(seo, meta) {
   return START + '\n    ' + lines.join('\n    ') + '\n    ' + END
 }
 
+/**
+ * Moves the app's <script type="module"> and its modulepreload hints into a small loader that
+ * runs after the first paint. The pages are prerendered, so the CSS and the HTML are all the
+ * browser needs to show them; starting the ~175 kB JavaScript download at the same moment would
+ * only slow those two down on a slow connection. (rAF does not run until the stylesheet is
+ * ready and the first frame is due, and a timer covers background tabs.)
+ */
+function deferApp(html) {
+  const script = /<script type="module" crossorigin src="([^"]+)"><\/script>/.exec(html)
+  if (!script) throw new Error('index.html: could not find the app <script type="module"> to defer')
+  const preloads = [...html.matchAll(/<link rel="modulepreload" crossorigin href="([^"]+)">/g)].map((m) => m[1])
+  // Semicolons are explicit: a line starting with "[" would otherwise continue the previous statement.
+  const loader = `<script>
+      // Start the app after the first paint (see scripts/vite-plugin-seo.js).
+      (function () {
+        var started = false;
+        function start() {
+          if (started) return;
+          started = true;
+          ${JSON.stringify(preloads)}.forEach(function (href) {
+            var l = document.createElement('link');
+            l.rel = 'modulepreload';
+            l.crossOrigin = '';
+            l.href = href;
+            document.head.appendChild(l);
+          });
+          var s = document.createElement('script');
+          s.type = 'module';
+          s.crossOrigin = '';
+          s.src = ${JSON.stringify(script[1])};
+          document.head.appendChild(s);
+        }
+        requestAnimationFrame(function () { setTimeout(start, 0); });
+        setTimeout(start, 3000);
+      })();
+    </script>`
+  return html.replace(script[0], () => loader).replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+}
+
 export default function seoPlugin() {
   let root
   let outDir
@@ -53,7 +92,7 @@ export default function seoPlugin() {
         logLevel: 'error',
         optimizeDeps: { noDiscovery: true },
       })
-      const shell = await readFile(join(outDir, 'index.html'), 'utf8')
+      const shell = deferApp(await readFile(join(outDir, 'index.html'), 'utf8'))
       const [before, rest] = shell.split(START)
       const after = rest?.split(END)[1]
       if (after === undefined) throw new Error(`index.html must keep the ${START} ... ${END} block in <head>`)

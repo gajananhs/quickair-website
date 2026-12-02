@@ -17,7 +17,13 @@ export async function render(url) {
         <App />
       </StaticRouter>
     </StrictMode>,
-    { onError: (error) => void errors.push(error) },
+    {
+      onError: (error) => void errors.push(error),
+      // Without this React moves any Suspense content over ~12.8 kB into a hidden block that a script
+      // reveals later, so the browser would paint only a placeholder until JavaScript runs.
+      // Inline everything: the page is static, and its text must paint with the first HTML.
+      progressiveChunkSize: Infinity,
+    },
   )
   const html = await new Response(prelude).text()
   if (errors.length) throw errors[0]

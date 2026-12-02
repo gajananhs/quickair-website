@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
  * `parallax` adds a slow vertical drift while the image crosses the viewport.
  * The wrapper sets the box (use an aspect-* class); the image covers it.
  */
-export default function ImageReveal({ src, alt = '', className, imgClassName, parallax = false, eager = false, fit = 'cover', width, height, children }) {
+export default function ImageReveal({ src, srcSet, sizes, alt = '', className, imgClassName, parallax = false, eager = false, fit = 'cover', width, height, children }) {
   const ref = useRef(null)
 
   useGsap(
@@ -34,6 +34,8 @@ export default function ImageReveal({ src, alt = '', className, imgClassName, pa
     <div ref={ref} data-reveal="" className={cn('relative overflow-hidden', className)}>
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         width={width}
         height={height}

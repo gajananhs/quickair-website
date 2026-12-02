@@ -59,18 +59,21 @@ export const stats = [
 export const heroSlides = [
   {
     src: '/qa/home/aluminium-compressed-air-piping-system-leak-free-modular-reliable-26-years-of-experience.webp',
+    srcSet: '/qa/home/aluminium-compressed-air-piping-system-leak-free-modular-reliable-26-years-of-experience-800.webp 800w, /qa/home/aluminium-compressed-air-piping-system-leak-free-modular-reliable-26-years-of-experience.webp 1600w',
     alt: 'Aluminium compressed air piping system. Leak-free, modular, reliable. 26+ years of experience.',
     title: 'Aluminium compressed air piping system',
     text: 'Leak-free. Modular. Reliable.',
   },
   {
     src: '/qa/home/faster-installation-no-welding-cut-push-run-push-fit-modular-pipes-that-your-team-can-install-wi.webp',
+    srcSet: '/qa/home/faster-installation-no-welding-cut-push-run-push-fit-modular-pipes-that-your-team-can-install-wi-800.webp 800w, /qa/home/faster-installation-no-welding-cut-push-run-push-fit-modular-pipes-that-your-team-can-install-wi.webp 1600w',
     alt: 'Faster installation, no welding. Cut. Push. Run. Push-fit modular pipes that your team can install with basic tools.',
     title: 'Faster installation, no welding',
     text: 'Cut. Push. Run. Push-fit modular pipes that your team can install with basic tools.',
   },
   {
     src: '/qa/home/industrial-compressed-air-system-efficient-air-generation-storage-and-distribution-leak-free-mod.webp',
+    srcSet: '/qa/home/industrial-compressed-air-system-efficient-air-generation-storage-and-distribution-leak-free-mod-800.webp 800w, /qa/home/industrial-compressed-air-system-efficient-air-generation-storage-and-distribution-leak-free-mod.webp 1600w',
     alt: 'Industrial compressed air system. Efficient air generation, storage and distribution. Leak-free, modular, high pressure tolerance, lightweight and durable.',
     title: 'Industrial compressed air system',
     text: 'Efficient air generation, storage and distribution. Leak-free, modular, high pressure tolerance, lightweight and durable.',
@@ -82,7 +85,7 @@ export const intro = {
   text: company.summary,
   points: ['India\'s only manufacturer of modular pipe fittings', 'Cost-effective, energy-efficient, high-performance systems', 'Over two decades of modular piping innovation'],
   cta: 'Read our company brief',
-  image: { src: '/qa/home/quickair-blue-aluminium-compressed-air-piping-installed-in-a-factory.jpg', alt: 'Quickair blue aluminium compressed air piping installed in a factory' },
+  image: { src: '/qa/home/quickair-blue-aluminium-compressed-air-piping-installed-in-a-factory.jpg', srcSet: '/qa/home/quickair-blue-aluminium-compressed-air-piping-installed-in-a-factory-640.webp 640w, /qa/home/quickair-blue-aluminium-compressed-air-piping-installed-in-a-factory.jpg 823w', alt: 'Quickair blue aluminium compressed air piping installed in a factory' },
   badge: { value: '26+', label: 'years of modular piping experience' },
   /** From the earlier homepage (/home/) */
   extra: [
